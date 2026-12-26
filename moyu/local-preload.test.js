@@ -1,0 +1,60 @@
+const {test}=require('node:test'),assert=require('node:assert/strict')
+const {normalizeCount,createBudget,MAX,MAX_BYTES}=require('./web/local-preload')
+const {upcoming,createQueue}=require('./web/edge-preload')
+const {indexParagraphs}=require('./web/reader-core')
+const delay=()=>new Promise(r=>setTimeout(r,0))
+test('normalizes persistent values, defaults to three and clamps bounds',()=>{
+ for(const x of [null,undefined,'',false,{},NaN,Infinity,'bad'])assert.equal(normalizeCount(x),3)
+ assert.equal(normalizeCount('0'),0);assert.equal(normalizeCount(-9),0)
+ assert.equal(normalizeCount(99),12);assert.equal(normalizeCount('6'),6)
+ assert.equal(MAX,12);assert.equal(MAX_BYTES,48*1024*1024)
+})
+test('automatic count is following sentences; manual current plus count; Edge default still 3',()=>{
+ const parts=['甲。','乙。'],chap=[{title:'一',lines:parts},{title:'二',lines:['丙。丁。戊。己。庚。辛。壬。癸。']},{title:'三',lines:['末。']}]
+ assert.deepEqual(upcoming(parts,0,chap,0,false,true,indexParagraphs,0),[])
+ assert.deepEqual(upcoming(parts,0,chap,0,true,true,indexParagraphs,1),['甲。'])
+ assert.deepEqual(upcoming(parts,0,chap,0,false,true,indexParagraphs,6),['乙。','丙。','丁。','戊。','己。','庚。'])
+ assert.equal(upcoming(parts,0,chap,0,true,true,indexParagraphs,7).length,7)
+ assert.deepEqual(upcoming(parts,0,chap,0,false,false,indexParagraphs,12),['乙。'])
+ assert.equal(upcoming(parts,0,chap,0,false,true,indexParagraphs).length,3)
+})
+test('queue with explicit max handles a larger bounded plan sequentially; default fixed3',async()=>{
+ const calls=[];let inFlight=0,max=0
+ const q=createQueue(async x=>{calls.push(x);max=Math.max(max,++inFlight);await delay();inFlight--;return 'ok'},{limit:13})
+ const result=await new Promise(resolve=>q.replace(Array.from({length:20},(_,i)=>String(i)),()=>true,resolve))
+ assert.equal(result.complete,13);assert.equal(calls.length,13);assert.equal(max,1)
+ const limited=await new Promise(resolve=>createQueue(()=>Promise.resolve('ok')).replace(['1','2','3','4'],()=>true,resolve))
+ assert.equal(limited.complete,3)
+})
+test('cache budget trims only unprotected old or distant entries and keeps near sentences',()=>{
+ const cache=new Map(),budget=createBudget(cache,{maxBytes:20,maxEntries:4})
+ const put=(key,data,keep=[])=>{assert.ok(budget.reserve(new Set(keep)));const p=Promise.resolve(data);cache.set(key,p);return budget.admit(key,p,data,new Set(keep))}
+ assert.ok(put('old','aaa'));assert.ok(put('current','aaa'));assert.ok(put('next','aaa'))
+ assert.ok(put('later','aaa',['current','next']))
+ assert.equal(cache.has('old'),false);assert.equal(cache.has('current'),true);assert.equal(cache.has('next'),true)
+ assert.equal(budget.bytes(),18)
+ assert.equal(put('too-far','aaaaaa',['current','next','later']),false)
+ cache.delete('too-far');assert.equal(budget.bytes(),18)
+ assert.equal(cache.size,3)
+ cache.clear();assert.equal(budget.bytes(),0)
+})
+test('foreground can free distant audio; individually oversized result is not retained',()=>{
+ const cache=new Map(),budget=createBudget(cache,{maxBytes:12,maxEntries:3})
+ const a=Promise.resolve('aaa'),b=Promise.resolve('bbb')
+ cache.set('ahead1',a);assert.ok(budget.admit('ahead1',a,'aaa',new Set()))
+ cache.set('ahead2',b);assert.ok(budget.admit('ahead2',b,'bbb',new Set()))
+ const p=Promise.resolve('new')
+ cache.set('foreground',p);assert.ok(budget.admit('foreground',p,'aaaaa',new Set(['foreground'])))
+ assert.equal(cache.size,1);assert.equal(budget.bytes(),10)
+ assert.equal(budget.admit('foreground',p,'a'.repeat(9),new Set(['foreground'])),false)
+ assert.equal(cache.size,1)
+})
+
+test('fixed 32 entry cap evicts by relevance even if byte budget is not reached',()=>{
+ const cache=new Map(),budget=createBudget(cache)
+ for(let k=0;k<32;k++){const promise=Promise.resolve('a');assert.ok(budget.reserve(new Set()));cache.set(k,promise);assert.ok(budget.admit(k,promise,'a',new Set()))}
+ assert.equal(cache.size,32)
+ assert.ok(budget.reserve(new Set([0,1,2])))
+ const p=Promise.resolve('new');cache.set(32,p);assert.ok(budget.admit(32,p,'new',new Set([0,1,2])))
+ assert.equal(cache.size,32);assert.ok(cache.has(0)&&cache.has(1)&&cache.has(2));assert.equal(cache.has(3),false)
+})

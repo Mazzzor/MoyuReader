@@ -1,0 +1,1 @@
+{"productName":"墨雨阅读","version":"0.10.1","identifier":"cn.moyu.reader","build":{"frontendDist":"web"},"app":{"withGlobalTauri":true,"windows":[{"title":"墨雨阅读","width":1120,"height":780,"minWidth":760,"minHeight":540}],"security":{"capabilities":[{"identifier":"main","windows":["main"],"permissions":["core:event:default"]}]}},"bundle":{"active":false,"icon":[]}}

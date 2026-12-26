@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>墨雨阅读</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--bg:#faf9f5;--fg:#263c36;--side:#eeefe9;--accent:#246b59;--mark:#d2e9da;--line:#8883;background:var(--bg);color:var(--fg);font:14px "Microsoft YaHei UI",sans-serif;height:100vh;display:grid;grid-template-columns:254px 1fr;grid-template-rows:60px 1fr 82px;overflow:hidden}
+body[data-theme=dark]{--bg:#202725;--side:#19201e;--fg:#d9dfda;--accent:#86c7ae;--mark:#355345}body[data-theme=sepia]{--bg:#f8edd5;--side:#efe0c4;--fg:#503e30;--mark:#ead49f}body[data-theme=green]{--bg:#e1eddf;--side:#d4e4d4}
+button,input,select{font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:8px;padding:8px;min-width:0}button,select{cursor:pointer}input,select{background:var(--bg);border-color:var(--line);accent-color:var(--accent)}button:hover,.selected{background:var(--mark);color:var(--accent)}button:disabled{opacity:.38;cursor:default}.primary{background:#246b59;color:white;padding:10px 18px}.primary:hover{background:#35816c;color:white}aside{grid-row:1/3;background:var(--side);padding:20px 14px;display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}h1{font: bold 23px SimSun;letter-spacing:3px;margin:0 5px 22px}h1 b{display:inline-block;background:#246b59;color:#fff;padding:6px;border-radius:8px;font-size:18px}#appVersion{display:block;margin:6px 0 0 36px;font:12px "Microsoft YaHei UI",sans-serif;letter-spacing:0;opacity:.72}header,footer,.row{display:flex;align-items:center;gap:6px}header,footer{padding:0 20px;border-bottom:1px solid var(--line)}header strong,#path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}header input{width:132px}#list,main{overflow:auto;min-height:0;scrollbar-width:thin}#list{flex:1;margin-top:9px}.item{display:flex;align-items:center}.item button:first-child{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;padding:12px 8px}.item button+button{opacity:.45}.item small{display:block;margin-top:6px}small,#path,#status{font-size:12px;opacity:.74}#path{padding:12px 4px}main{padding:0 7%;scroll-padding:80px}article{max-width:780px;margin:42px auto;font:22px/1.95 "Songti SC",SimSun,serif;overflow-wrap:anywhere}h2{font-size:1.3em;margin-bottom:28px}p{text-indent:2em;margin:.65em 0}span:hover{color:var(--accent)}span.active{background:var(--mark);border-radius:4px}#empty{text-align:center;margin:14vh auto 0}#empty h2{font: bold 30px SimSun;letter-spacing:3px;margin:20px}#empty div{opacity:.7;margin:16px 0 26px}footer{grid-column:1/-1;border-top:1px solid var(--line);justify-content:center;flex-wrap:wrap;gap:3px 10px}#status{flex-basis:100%;text-align:center}#volume{width:90px}#voice{max-width:150px}dialog{background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:16px;padding:24px}dialog::backdrop{background:#10292255}dialog label{display:flex;align-items:center;justify-content:space-between;margin:16px;gap:24px}.focus{grid-template-columns:1fr;grid-template-rows:60px 1fr}.focus aside,.focus footer{display:none}#nav{display:flex;justify-content:space-between;margin:32px auto;max-width:780px}#toc{max-width:240px}button{white-space:nowrap}@media(max-width:940px){body:not(.focus){grid-template-columns:205px 1fr}header{padding:0 6px}header input{width:92px}footer{gap:2px;padding:0}#voice{max-width:112px}}
+
+[hidden]{display:none!important}
+header{position:relative}#progress{position:absolute;bottom:-2px;left:0;width:100%;height:3px;accent-color:var(--accent);border:0}
+#tools{display:flex;align-items:center;justify-content:space-between;margin:20px auto 0;max-width:780px;color:var(--accent)}
+#tools+article{margin-top:18px}
+#drawer{width:min(550px,88vw)}#hits{overflow:auto;max-height:55vh;margin:16px 0}
+#hits button:first-child{flex:1;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:13px}
+#hits .row{border-bottom:1px solid var(--line)}
+#hits small{display:block;margin-bottom:6px;color:var(--accent)}
+#hits mark{background:#f5d693;color:#382d17}
+#drawer strong{flex:1}#empty{margin-top:10vh}
+#status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:940px){header strong{display:none}#toc{flex:1}#whole{padding:5px}aside{padding:16px 8px}#add{padding:9px}footer{font-size:12px}#volume{width:65px}}
+
+#info{display:flex;align-items:center;gap:12px;justify-content:center;flex-basis:100%;min-width:0}
+#status{flex:0 1 auto;min-width:0}#sleep,#return{padding:4px 9px;font-size:12px;color:var(--accent);background:var(--side)}
+#sleep.running{background:var(--mark);font-variant-numeric:tabular-nums}
+#clock{width:334px}#clock .options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+#clock .options button{background:var(--side)}#clock .options button:hover{background:var(--mark)}
+#clock small{line-height:1.8;display:block;margin-top:10px}
+.focus{grid-template-rows:60px minmax(0,1fr) 54px}
+.focus footer{display:flex;flex-wrap:nowrap;gap:6px}
+.focus footer>label,.focus footer>select{display:none}
+.focus #info{flex:0 1 auto;max-width:58%}
+@media(max-width:850px){.focus #status{display:none}footer button{padding:6px}footer #play{padding:8px 12px}}
+
+#omniPreloadProgress{white-space:nowrap;font-size:12px;color:var(--accent);flex-shrink:0}
+#engine{font-size:12px;padding:4px 10px;background:var(--mark);color:var(--accent);flex-shrink:0}
+#speechPanel{width:min(470px,92vw);max-height:94vh;overflow:auto}
+#speechPanel label{margin:12px 0;gap:12px}
+#speechPanel label input:not([type=checkbox]),#speechPanel label select{width:74%}
+#speechPanel small{line-height:1.7;display:block}
+#warmEdge{margin-top:9px;background:var(--mark);color:var(--accent)}
+#speechHint{font-size:13px;overflow-wrap:anywhere;margin:12px 0;color:var(--accent)}
+#speechPanel .actions{justify-content:flex-end}
+.volume-control{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0}
+.volume-control input{width:90px;padding:0 2px;min-width:42px}
+.volume-control output{min-width:34px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.volume-control button{padding:5px;color:var(--accent);background:var(--side);font-size:12px}
+#previewVolumeControls{margin:12px 0;gap:8px}
+#previewVolume{width:120px}
+.focus #volumeControls input{width:64px}
+@media(max-width:940px){#volumeControls input{width:58px}.volume-control output{min-width:30px}}
+#apiVoiceName{max-width:115px;overflow:hidden;text-overflow:ellipsis}
+.focus #apiVoiceName{display:none}
+
+/* Responsive desktop: shrinkable content column and content-sized toolbars. */
+html,body{width:100%;height:100%}
+body{grid-template-columns:254px minmax(0,1fr);grid-template-rows:minmax(60px,auto) minmax(0,1fr) auto}
+aside,header,main,footer{min-width:0}main{overflow-anchor:none}
+header{min-height:60px;flex-wrap:wrap;padding:6px 16px;gap:6px}
+header strong,#path{min-width:0}
+header strong{flex:1 1 120px}
+header #toc{flex:0 1 240px;min-width:72px;max-width:240px}
+header #query{flex:0 1 132px;min-width:72px}
+header button{flex:0 0 auto}
+aside .row{min-width:0;flex-wrap:wrap}
+aside h1{overflow-wrap:anywhere}
+footer{min-height:82px;height:auto;align-content:center;gap:4px 8px;padding:6px 12px}
+#info{flex-wrap:wrap;gap:4px 8px;justify-content:center}
+#info>#status{display:block;flex:1 1 145px;text-align:center;min-width:0}
+#info>button,#info>small{flex-shrink:0}
+.focus{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(60px,auto) minmax(0,1fr) auto}
+.focus footer{display:flex;min-height:54px;flex-wrap:wrap;align-content:center;padding:6px 12px}
+.focus #info{flex:1 1 330px;max-width:none}
+.focus #status{display:block}
+@media(max-width:940px){
+ body:not(.focus){grid-template-columns:205px minmax(0,1fr)}
+ header{padding:6px 8px;gap:4px}
+ header strong{display:block;flex:1 1 100%;font-size:12px}
+ header #toc{flex:1 1 115px;min-width:72px;max-width:none}
+ header #query{flex:1 1 80px;min-width:58px;max-width:135px}
+ header button{padding:5px 6px}
+ footer{padding:6px 8px;gap:3px 6px}
+}
+dialog{max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);overflow:auto}
+#speechPanel{width:min(520px,94vw);max-height:calc(100vh - 20px);padding:16px;overflow:hidden}
+#speechPanel[open]{display:flex;flex-direction:column}
+#speechPanel>.row:first-child{flex-shrink:0}
+#speechPanel .speech-content{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:2px 4px 8px 0}
+#speechPanel .speech-content .row{flex-wrap:wrap}
+#speechPanel #speechHint{flex-shrink:0;max-height:68px;overflow:auto;margin:8px 0}
+#speechPanel .actions{flex-shrink:0;padding-top:9px;border-top:1px solid var(--line);background:var(--bg)}
+#previewVolumeControls{flex-wrap:wrap;white-space:normal}
+button:focus-visible,input:focus-visible,select:focus-visible,main:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<aside><h1><b>雨</b> 墨雨阅读<small id="appVersion" hidden></small></h1><div class="row"><button class="primary" id="add">＋ 导入书籍</button><button id="folder">添加目录</button></div>
+<div class="row"><button id="back" aria-label="返回上级目录" title="返回上级">‹</button><strong id="path">我的书架</strong><button id="refresh" aria-label="刷新书架" title="刷新">↻</button></div><input id="filter" aria-label="筛选书名" placeholder="筛选书名"><div class="row"><button id="batch">多选</button><button id="all" hidden>全选</button><button id="remove" hidden>移除</button></div><div id="list"></div><button id="migrate">导入旧版书架与进度</button></aside>
+<header><strong id="title">我的阅读空间</strong><select id="toc" aria-label="章节目录" title="章节目录 Ctrl+L"><option>章节目录</option></select><input id="query" aria-label="搜索本章" placeholder="搜索本章"><button id="find" title="下一处 F3">查找</button><button id="whole" title="全书搜索 Ctrl+Shift+F">全书</button><button id="marks">书签</button><button id="setting">排版</button><button id="focus">专注</button><progress hidden id="progress" max="100"></progress></header>
+<main id="page" tabindex="0" aria-label="阅读正文"><section id="empty"><svg width="128" height="94" viewBox="0 0 128 94" fill="none" stroke="currentColor" stroke-width="2"><circle cx="85" cy="26" r="22" fill="#d69c68" stroke="none"/><path fill="var(--mark)" d="M64 83Q44 69 9 74V17Q45 13 64 30Q80 14 119 17V74Q84 69 64 83Z"/><path d="M64 30V83M21 32Q40 30 53 39M21 44Q40 42 53 51M76 39Q90 30 108 32M76 51Q90 42 108 44"/></svg><h2>打开一本书</h2><div>将 TXT 小说或整个文件夹拖到这里</div><button class="primary" id="start">从电脑选择小说</button></section><div id="tools" hidden><small id="percent"></small><button id="pin" title="Ctrl+D">＋ 添加书签</button></div><article id="text"></article><div id="nav" hidden><button id="prev">‹ 上一章</button><button id="next">下一章 ›</button></div></main>
+<footer><div id="info"><button id="engine" title="朗读引擎设置">微软 Edge ▾</button><small id="omniPreloadProgress" hidden title="已缓存的后续句数">预载 0/3</small><button id="return" hidden title="Alt + ←">↶ 返回原位</button><div id="status" role="status">单击定位 · 双击句子开始朗读</div><button id="sleep">定时停止</button></div><button id="before">上一句</button><button class="primary" id="play">▶ 朗读</button><button id="after">下一句</button><button hidden id="apiVoiceName"></button><select id="voice" aria-label="Edge在线音色" title="Edge 在线音色"></select><select id="rate" aria-label="朗读语速" title="语速"></select><div class="volume-control" id="volumeControls"><button type="button" id="mute" aria-pressed="false" title="静音 (M)">静音</button><input type="range" id="volume" min="0" max="100" step="1" aria-label="朗读音量" title="音量 Alt+↑/↓"><output id="volumeValue" for="volume">85%</output></div><label><input type="checkbox" id="auto">自动下一章</label><label><input type="checkbox" id="follow">跟随</label></footer>
+<dialog id="clock" aria-label="定时停止朗读"><div class="row"><strong style="flex:1">定时停止朗读</strong><button id="cancelClock">关闭</button></div>
+<small>从选择时开始计时，暂停期间也计时。切换书籍会取消定时。</small>
+<div class="options"><button data-min="10">10 分钟</button><button data-min="20">20 分钟</button><button data-min="30">30 分钟</button><button data-min="60">60 分钟</button><button data-min="-1">读完本章</button><button data-min="0">取消定时</button></div>
+<form class="row" id="custom"><input type="number" id="minutes" aria-label="自定义定时分钟" min="1" max="480" required placeholder="1–480 分钟" style="flex:1"><button class="primary">开始计时</button></form></dialog>
+<dialog id="speechPanel" aria-label="朗读设置">
+<div class="row"><strong style="flex:1">朗读设置</strong><button id="closeSpeech">关闭</button></div>
+<div class="speech-content"><label>朗读引擎<select id="provider"><option value="edge">微软 Edge · 在线朗读</option><option value="api">语音模型 API</option><option value="omnivoice">OmniVoice · 本地 GPU</option></select></label>
+<div id="edgeFields"><small>朗读时自动提前加载最多 3 句（仅内存缓存）；开启自动下一章时也会加载下一章。网络等暂时失败最多重试 2 次。可主动预热当前位置，合成不会自动播放。</small><button id="warmEdge">提前加载当前位置</button></div>
+<div id="omniFields" hidden>
+<small>使用本地 OmniVoice_V1 整合包。只有保存选用、主动试听或开始朗读才启动并加载模型；显式保存选用时自动无声预热一条固定短句，直接朗读则用首句热身，不重复生成。已运行 Studio 时直接复用；固定回环 WAV 接口，不写工作台朗读历史。GPU 推理会占用显存。步数、模型与音色预设由 Studio 管理。</small>
+<label>安装目录<input id="omniDirectory" readonly placeholder="自动检测 OmniVoice_V1"></label><div class="row"><button id="omniBrowse">选择安装目录</button><button id="omniAuto">自动检测</button></div><label>本地音色<select id="omniVoice"><option value="">自动音色（每句可能不同）</option></select></label>
+<label>显存模式<select id="omniGpuMode"><option value="resident">GPU 驻留 · 更快（推荐）</option><option value="eco">低显存 · 按需搬运</option></select></label><small>驻留与低显存使用同一模型、精度和步数；驻留约增加 0.75 GiB 闲置显存。高速模式加载失败会尝试低显存。外部 Studio 的参数保持原样。</small><label>预加载数量<select id="omniPreloadCount"><option value="0">0 · 关闭自动预加载</option><option value="1">1 句</option><option value="2">2 句</option><option value="3">3 句 · 默认</option><option value="4">4 句</option><option value="5">5 句</option><option value="6">6 句</option><option value="7">7 句</option><option value="8">8 句</option><option value="9">9 句</option><option value="10">10 句</option><option value="11">11 句</option><option value="12">12 句</option></select></label>
+<small>单路合成，最多缓存 32 条 / 预计 48 MiB。切换、暂停取消后续队列；墨雨自有服务随取消/切换/退出回收。外部 Studio 不会被关闭，已发送的请求等待结束再提交下一次。若在 Studio 修改模型或音色，请重新检查并保存设置。</small>
+<div class="row"><button id="omniCheck">检查服务及刷新音色</button><button id="warmOmni">提前加载当前及后续</button></div><small id="omniStatus" role="status"></small>
+</div>
+<div id="apiFields" hidden>
+<small>支持千问实时语音和兼容 /v1/audio/speech 的接口。</small>
+<button id="qwenPreset">填入千问北京配置</button><small id="qwenNote" hidden>已识别千问实时语音，自动使用 WebSocket。返回的 PCM 将封装为 24 kHz WAV 播放。</small><label>接口地址<input type="url" id="endpoint" placeholder="完整请求地址" autocomplete="off"></label>
+<label>API Key<input type="password" id="secret" placeholder="可选，仅当前会话使用" autocomplete="off"></label>
+<label>模型名<input id="modelName" placeholder="填写服务商提供的模型 ID"></label>
+<label>音色<input id="speaker" placeholder="填写音色 ID"></label>
+<label>音频格式<select id="format"><option value="mp3">MP3</option><option value="wav">WAV</option></select></label>
+<label><span>提前合成下一句</span><input id="prefetch" type="checkbox"></label>
+<small>试听会发送一段固定短句。朗读将发送所选正文；预取可能产生额外费用。密钥不写入磁盘。</small>
+</div>
+<div class="volume-control" id="previewVolumeControls"><span>试听及朗读音量</span><button type="button" id="previewMute" aria-pressed="false">静音</button><input id="previewVolume" type="range" min="0" max="100" step="1" aria-label="试听及朗读音量"><output id="previewVolumeValue" for="previewVolume">85%</output></div>
+</div><div id="speechHint" role="status" aria-live="polite"></div>
+<div class="row actions"><button id="preview">试听</button><button class="primary" id="applySpeech">保存并使用</button></div>
+</dialog>
+<dialog id="prefs" aria-label="阅读排版"><strong>阅读排版</strong><label>纸张<select id="theme"><option value="light">素白</option><option value="sepia">米黄</option><option value="green">青绿</option><option value="dark">夜间</option></select></label><label>字号<input id="size" type="range" min="16" max="42"></label><label>行距<input id="spacing" type="range" min="1.2" max="2.5" step=".1"></label><button class="primary" id="done">完成</button></dialog>
+<dialog id="drawer" aria-labelledby="heading"><div class="row"><strong id="heading"></strong><button id="closeDrawer">关闭</button></div>
+<input id="keyword" aria-label="全书搜索关键词" style="width:100%" placeholder="输入关键词，按回车搜索全书">
+<div id="hits"></div><button id="more" hidden>显示更多</button></dialog><script src="reader-core.js"></script><script src="edge-preload.js"></script><script src="volume.js"></script><script src="local-preload.js"></script><script src="app.js"></script></html>

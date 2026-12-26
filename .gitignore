@@ -1,0 +1,17 @@
+target/
+gen/
+dist/
+.env*
+*.key
+*.pem
+*.log
+*.wav
+*.mp3
+*.db*
+*.sqlite*
+*.exe
+*.safetensors
+__pycache__/
+*.txt
+.vscode/
+.idea/
